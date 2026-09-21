@@ -277,6 +277,15 @@ let httpaf
       `Error,
       `Server
 
+    | `Request_header_fields_too_large ->
+      log.warning (fun log ->
+        log "HTTP (%s): Request headers exceed 65536-byte limit (431)"
+          (Adapt.address_to_string client_address));
+      `Response (Message.response ~status:`Request_Header_Fields_Too_Large
+        Stream.empty Stream.null),
+      `Warning,
+      `Client
+
     | `Bad_request
     | `Bad_gateway ->
       `String "Bad request",
