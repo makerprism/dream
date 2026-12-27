@@ -1550,7 +1550,7 @@ val no_route : route
     Dream.router
       [
         (if development then
-           Dream.get "/graphiql" (Dream.graphiql "/graphql")
+           Dream.get "/debug" debug_handler
          else
            Dream.no_route);
       ]
@@ -1705,7 +1705,6 @@ val mime_lookup : string -> (string * string) list
     There are several back ends, which decide where the sessions are stored:
 
     - {!Dream.memory_sessions}
-    - {!Dream.sql_sessions}
     - {!Dream.cookie_sessions}
 
     All requests passing through session middleware are assigned a session,
@@ -1746,19 +1745,6 @@ val cookie_sessions : ?lifetime:float -> middleware
 (** Stores sessions in encrypted cookies. Use {!Dream.set_secret} to be able to
     decrypt cookies from previous server runs. *)
 
-val sql_sessions : ?lifetime:float -> middleware
-(** Stores sessions in an SQL database. Passes session IDs to clients in
-    cookies. Must be used under {!Dream.sql_pool}. Expects a table
-
-    {v
-    CREATE TABLE dream_session (
-      id TEXT PRIMARY KEY,
-      label TEXT NOT NULL,
-      expires_at REAL NOT NULL,
-      payload TEXT NOT NULL
-    )
-    v} *)
-
 (** {2 Metadata} *)
 
 val session_id : request -> string
@@ -1786,140 +1772,6 @@ val flash_messages : request -> (string * string) list
 
 val add_flash_message : request -> string -> string -> unit
 (** Adds a flash message to the request. *)
-
-(** {1 GraphQL}
-
-    Dream integrates
-    {{:https://github.com/andreas/ocaml-graphql-server#readme}
-     ocaml-graphql-server}. See examples:
-
-    - {{:https://github.com/camlworks/dream/tree/master/example/i-graphql#folders-and-files}
-       [i-graphql]}
-    - {{:https://github.com/camlworks/dream/tree/master/example/r-graphql#folders-and-files}
-       [r-graphql]}
-    - {{:https://github.com/camlworks/dream/tree/master/example/w-graphql-subscription#folders-and-files}
-       [w-graphql-subscription]}.
-
-    If you are also
-    {{:https://github.com/camlworks/dream/tree/master/example#full-stack}
-     writing a client in a flavor of OCaml}, consider
-    {{:https://github.com/reasonml-community/graphql-ppx} graphql-ppx} for
-    generating GraphQL queries.
-
-    See
-    {{:https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html}
-     OWASP {i GraphQL Cheat Sheet}} for an overview of security topics related
-    to GraphQL. *)
-
-val graphql : (request -> 'a promise) -> 'a Graphql_lwt.Schema.schema -> handler
-(** [Dream.graphql make_context schema] serves the GraphQL [schema].
-
-    {[
-    let () =
-      Dream.run
-      @@ Dream.router
-           [
-             Dream.any "/graphql" (Dream.graphql Lwt.return schema);
-             Dream.get "/graphiql" (Dream.graphiql "/graphql");
-           ]
-    ]}
-
-    [make_context] is called by {!Dream.val-graphql} on every {!type-request} to
-    create the {e context}, a value that is passed to each resolver from the
-    schema. Passing [Lwt.return], the same as
-
-    {[
-    fun request -> Lwt.return request
-    ]}
-
-    causes the {!type-request} itself to be used as the context:
-
-    {[
-    field "name" ~doc:"User name" ~typ:(non_null string)
-      ~args:Arg.[]
-      ~resolve:(fun info user ->
-        (* The context is in info.ctx *)
-        user.name)
-    ]} *)
-
-val graphiql : ?default_query:string -> string -> handler
-(** Serves
-    {{:https://github.com/graphql/graphiql/tree/main/packages/graphiql#readme}
-     GraphiQL}, a GraphQL query editor. The string gives the GraphQL endpoint
-    that the editor will work with.
-
-    [~default_query] sets the query that appears upon the first visit to the
-    endpoint. It is empty by default. The string is pasted literally into the
-    content of a JavaScript string, between its quotes, so it must be escaped
-    manually.
-
-    GraphiQL keeps the query, tabs, and other editor state in browser local
-    storage. The cache is scoped to the endpoint and [~default_query], so
-    different endpoints and default queries do not reuse each other's state.
-
-    The page loads its JavaScript and CSS from {{:https://esm.sh} esm.sh} at
-    runtime and trusts esm.sh to serve the transitive modules without integrity
-    checks.
-
-    Use {!Dream.no_route} to disable GraphiQL conditionally outside of
-    development. *)
-
-(** {1 SQL}
-
-    Dream provides thin convenience functions over
-    {{:https://github.com/paurkedal/ocaml-caqti/#readme} Caqti}, an SQL
-    interface with several back ends. See example
-    {{:https://github.com/camlworks/dream/tree/master/example/h-sql#folders-and-files}
-     [h-sql]}.
-
-    Dream installs the core {{:https://opam.ocaml.org/packages/caqti/} [caqti]}
-    package, but you should also install at least one of:
-
-    - {{:https://opam.ocaml.org/packages/caqti-driver-sqlite3/}
-       [caqti-driver-sqlite3]}
-    - {{:https://opam.ocaml.org/packages/caqti-driver-postgresql/}
-       [caqti-driver-postgresql]}
-    - {{:https://opam.ocaml.org/packages/caqti-driver-mariadb/}
-       [caqti-driver-mariadb]}
-
-    They are separated because each has its own system library dependencies.
-    Regardless of which you install, usage on the OCaml level is the same. The
-    differences are in SQL syntax, and in external SQL server or file setup. See
-
-    - {{:https://sqlite.org/lang.html} SQLite3, {i SQL As Understood By SQLite}}
-    - {{:https://www.postgresql.org/docs/13/sql.html} PostgreSQL,
-       {i The SQL Language}}
-    - {{:https://mariadb.com/kb/en/sql-statements-structure/} MariaDB,
-       {i SQL Statements & Structure}}
-
-    For an introductory overview of database security, see
-    {{:https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html}
-     OWASP {i Database Security Cheat Sheet}}. *)
-
-val sql_pool :
-  ?size:int ->
-  ?post_connect:(Caqti_lwt.connection -> unit promise) ->
-  string ->
-  middleware
-(** Makes an SQL connection pool available to its inner handler. [?size] is the
-    maximum number of concurrent connections that the pool will support. The
-    default value is picked by the driver. Note that for SQLite, [?size] is
-    capped to [1]. [post_connect] is an optional callback, which is called for
-    every new connection that is opened to the database. *)
-
-val sql : request -> (Caqti_lwt.connection -> 'a promise) -> 'a promise
-(** Runs the callback with a connection from the SQL pool. See example
-    {{:https://github.com/camlworks/dream/tree/master/example/h-sql#folders-and-files}
-     [h-sql]}.
-
-    {[
-      let () =
-        Dream.run
-        @@ Dream.sql_pool "sqlite3:db.sqlite"
-        @@ fun request ->
-          Dream.sql request (fun db ->
-            (* ... *) |> Dream.html)
-    ]} *)
 
 (** {1 Logging}
 

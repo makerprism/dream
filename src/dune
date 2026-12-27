@@ -3,16 +3,12 @@
  (wrapped false)
  (modules dream)
  (libraries
-  caqti-lwt
   dream.cipher
-  dream.graphql
   dream.http
   dream.server
   dream.unix
   dream-pure
-  dream.sql
   fmt.tty
-  graphql-lwt
   logs
   lwt
   lwt.unix

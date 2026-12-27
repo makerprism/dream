@@ -1,7 +1,7 @@
 opam-version: "2.0"
 
 synopsis: "Tidy, feature-complete Web framework"
-tags: ["http" "web" "framework" "websocket" "graphql" "server" "http2" "tls"]
+tags: ["http" "web" "framework" "websocket" "server" "http2" "tls"]
 
 description: """
 Dream is a feature-complete Web framework with a simple programming
@@ -20,8 +20,6 @@ Within this model, Dream adds:
 - A fully composable router.
 - Support for HTTP/1.1, HTTP/2, and HTTPS.
 - WebSockets.
-- GraphQL, including subscriptions and a built-in GraphiQL editor.
-- SQL connection pool helpers.
 - Server-side HTML templates.
 - Automatic secure handling of cookies and forms.
 - Unified, internationalization-friendly error handling.
@@ -49,8 +47,6 @@ maintainer: ["Sebastian Willenbrink <sebastian.willenbrink@mailbox.org>" "Yawar 
 depends: [
   "base-unix"
   "camlp-streams"
-  "caqti" {>= "3.0.0"}
-  "caqti-lwt" {>= "3.0.0"}
   ("conf-libev" {os != "win32"} | "ocaml" {os = "win32"})
   "digestif" {>= "0.7"}  # to_raw_string.
   "dream-httpaf" {= version}
@@ -59,11 +55,9 @@ depends: [
   "fmt" {>= "0.8.7"}  # `Italic.
   "gluten"
   "gluten-lwt-unix"
-  "graphql_parser"
-  "graphql-lwt"
   "h2" {>= "0.9.0" & < "0.14.0"}
   "h2-lwt-unix"
-  "httpun" {>= "0.2.0"}
+  "httpun"  # The makerprism/httpun build, for the 431 header limit error.
   "httpun-lwt-unix"
   "httpun-ws"
   "lambdasoup" {>= "0.6.1"}
@@ -90,8 +84,6 @@ depends: [
   "alcotest" {with-test}
   "ocamlformat" {with-dev-setup & = "0.29.0"}
   "bisect_ppx" {with-test & >= "2.5.0"}  # --instrument-with.
-  "caqti-driver-postgresql" {with-test}
-  "caqti-driver-sqlite3" {with-test}
   "crunch" {with-test}
   "html_of_jsx" {with-test}
   "js_of_ocaml" {with-test}

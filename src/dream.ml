@@ -13,7 +13,6 @@ module Error_handler = Dream__http.Error_handler
 module Flash = Dream__server.Flash
 module Form = Dream__server.Form
 module Formats = Dream_pure.Formats
-module Graphql = Dream__graphql.Graphql
 module Helpers = Dream__server.Helpers
 module Http = Dream__http.Http
 module Livereload = Dream__server.Livereload
@@ -24,8 +23,6 @@ module Query = Dream__server.Query
 module Random = Dream__cipher.Random
 module Router = Dream__server.Router
 module Site_prefix = Dream__server.Site_prefix
-module Sql = Dream__sql.Sql
-module Sql_session = Dream__sql.Session
 module Static = Dream__unix.Static
 module Status = Dream_pure.Status
 module Stream = Dream_pure.Stream
@@ -226,7 +223,6 @@ let all_session_fields = all_session_values
 let invalidate_session = Session.invalidate_session
 let memory_sessions = Session.memory_sessions
 let cookie_sessions = Session.cookie_sessions
-let sql_sessions = Sql_session.sql_sessions
 let session_id = Session.session_id
 let session_label = Session.session_label
 let session_expires_at = Session.session_expires_at
@@ -237,16 +233,6 @@ let session_expires_at = Session.session_expires_at
 let flash = Flash.flash_messages
 let flash_messages = Flash.flash
 let add_flash_message = Flash.put_flash
-
-(* GraphQL *)
-
-let graphql = Graphql.graphql
-let graphiql = Graphql.graphiql
-
-(* SQL *)
-
-let sql_pool = Sql.sql_pool
-let sql = Sql.sql
 
 (* Logging *)
 

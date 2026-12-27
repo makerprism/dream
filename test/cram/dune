@@ -16,8 +16,6 @@
   %{bin:json}
   %{bin:static}
   %{bin:upload}
-  %{bin:sql}
-  %{bin:graphql}
   %{bin:stream}
   %{bin:websocket}
   %{bin:https}
@@ -56,8 +54,6 @@
    ../../example/e-json/json.exe
    ../../example/f-static/static.exe
    ../../example/g-upload/upload.exe
-   ../../example/h-sql/sql.exe
-   ../../example/i-graphql/graphql.exe
    ../../example/j-stream/stream.exe
    ../../example/k-websocket/websocket.exe
    ../../example/l-https/https.exe
