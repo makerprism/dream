@@ -14,7 +14,6 @@ module Error_handler = Dream__http.Error_handler
 module Flash = Dream__server.Flash
 module Form = Dream__server.Form
 module Formats = Dream_pure.Formats
-module Graphql = Dream__graphql.Graphql
 module Helpers = Dream__server.Helpers
 module Http = Dream__http.Http
 module Message = Dream_pure.Message
@@ -276,13 +275,6 @@ let flash = Flash.flash_messages
 let flash_messages = Flash.flash
 let put_flash = Flash.put_flash
 let add_flash_message = Flash.put_flash
-
-
-
-(* GraphQL *)
-
-let graphql = Graphql.graphql
-let graphiql = Graphql.graphiql
 
 
 

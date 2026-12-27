@@ -1534,7 +1534,7 @@ val no_route : route
     {[
       Dream.router [
         if development then
-          Dream.get "/graphiql" (Dream.graphiql "/graphql")
+          Dream.get "/debug" debug_handler
         else
           Dream.no_route;
       ]
@@ -1731,83 +1731,6 @@ val put_flash : request -> string -> string -> unit
 https://aantron.github.io/dream/#val-add_flash_message
 "]
 (**/**)
-
-
-
-(** {1 GraphQL}
-
-    Dream integrates {{:https://github.com/andreas/ocaml-graphql-server#readme}
-    ocaml-graphql-server}. See examples:
-
-    - {{:https://github.com/aantron/dream/tree/master/example/i-graphql#files}
-      [i-graphql]} \[{{:http://dream.as/i-graphql} playground}\]
-    - {{:https://github.com/aantron/dream/tree/master/example/r-graphql#files}
-      [r-graphql]} \[{{:http://dream.as/r-graphql} playground}\]
-    - {{:https://github.com/aantron/dream/tree/master/example/w-graphql-subscription#files}
-      [w-graphql-subscription]} \[{{:http://dream.as/w-graphql-subscription}
-      playground}\].
-
-    If you are also
-    {{:https://github.com/aantron/dream/tree/master/example#full-stack} writing
-    a client in a flavor of OCaml}, consider
-    {{:https://github.com/reasonml-community/graphql-ppx} graphql-ppx} for
-    generating GraphQL queries.
-
-    See
-    {{:https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html}
-    OWASP {i GraphQL Cheat Sheet}} for an overview of security topics related to
-    GraphQL. *)
-
-val graphql : (request -> 'a promise) -> 'a Graphql_lwt.Schema.schema -> handler
-(** [Dream.graphql make_context schema] serves the GraphQL [schema].
-
-    {[
-      let () =
-        Dream.run
-        @@ Dream.router [
-          Dream.any "/graphql"  (Dream.graphql Lwt.return schema);
-          Dream.get "/graphiql" (Dream.graphiql "/graphql");
-        ]
-    ]}
-
-    [make_context] is called by {!Dream.val-graphql} on every {!type-request} to
-    create the {e context}, a value that is passed to each resolver from the
-    schema. Passing [Lwt.return], the same as
-
-    {[
-      fun request -> Lwt.return request
-    ]}
-
-    causes the {!type-request} itself to be used as the context:
-
-    {[
-      field "name"
-        ~doc:"User name"
-        ~typ:(non_null string)
-        ~args:Arg.[]
-        ~resolve:(fun info user ->
-          (* The context is in info.ctx *)
-          user.name);
-    ]} *)
-
-val graphiql : ?default_query:string -> string -> handler
-(** Serves
-    {{:https://github.com/graphql/graphiql/tree/main/packages/graphiql#readme}
-    GraphiQL}, a GraphQL query editor. The string gives the GraphQL endpoint
-    that the editor will work with.
-
-    [~default_query] sets the query that appears upon the first visit to the
-    endpoint. It is empty by default. The string is pasted literally into the
-    content of a JavaScript string, between its quotes, so it must be escaped
-    manually.
-
-    Dream's build of GraphiQL is found in the
-    {{:https://github.com/aantron/dream/tree/master/src/graphiql} src/graphiql}
-    directory. If you have the need, you can use it as the starting point for
-    your own customized GraphiQL.
-
-    Use {!Dream.no_route} to disable GraphiQL conditionally outside of
-    development. *)
 
 
 
