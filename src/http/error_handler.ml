@@ -237,6 +237,15 @@ let httpaf user's_error_handler =
   let condition, severity, caused_by =
     match error with
     | `Exn exn -> (`Exn exn, `Error, `Server)
+    | `Request_header_fields_too_large ->
+      log.warning (fun log ->
+          log "HTTP (%s): Request headers exceed 65536-byte limit (431)"
+            (Adapt.address_to_string client_address));
+      ( `Response
+          (Message.response ~status:`Request_Header_Fields_Too_Large
+             Stream.empty Stream.null),
+        `Warning,
+        `Client )
     | `Bad_request | `Bad_gateway -> (`String "Bad request", `Warning, `Client)
     | `Internal_server_error ->
       (`String "Content-Length missing or negative", `Error, `Server)
